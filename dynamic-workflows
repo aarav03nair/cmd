@@ -1,0 +1,65 @@
+I want to set up a project in this folder. Read this whole message, ask me
+anything that is unclear, and only then create the files.
+
+## What I'm trying to achieve
+My team maintains 6 Java/Spring Boot libraries, each in its own GitLab
+repository. All of our work is tracked on ONE Jira board, owned only by my
+team. Tickets have no field saying which repository they belong to.
+
+I want to create a set of standardised Claude Code dynamic workflows that my
+team can invoke in future, based on the kind of ticket they pick up. Before
+building any workflow, I first need to IDENTIFY which workflows should exist.
+
+The end product of this project is ONLY a catalogue, not the workflows:
+- a routing table: "if a ticket looks like this -> use this workflow"
+- one definition per workflow: when to use it and when not, inputs, steps,
+  which agent does each step, exit criteria, known failure points, and the
+  ticket evidence behind it
+Building or implementing the workflows is a separate, later project.
+
+## How the catalogue must be derived
+- Purely from data and facts: my past tickets and the work done on them. No
+  team input, no assumptions, no general knowledge filling gaps.
+- Only tickets in Closed status count. Ignore everything else. Show me the
+  distinct status and resolution values in the export and let me confirm
+  which to keep before filtering.
+- Evidence sources: the Jira export (including comments, if present), the
+  merged GitLab MRs linked to each ticket (title, description, files changed,
+  review discussions, CI pipeline results), and commit history of the 6 repos.
+- Determine which repositories a ticket touched from its linked MRs and
+  commits. Label each one evidenced, inferred (from ticket text only) or unknown.
+- The board may include work with no code change; treat it as work too.
+- Every claim in the outputs must cite ticket keys.
+- Hold back the most recent tickets as a test set. Build the catalogue
+  without them, then check the catalogue against them: route each test ticket
+  using only its Jira fields, and measure whether the routing was right and
+  whether the chosen workflow's steps cover what was actually done.
+- My company has existing agents and plugins (reliability testing, vulnerability,
+  upgrades and more). Inventory what is available on this machine. Do NOT use
+  that inventory while discovering the types of work, so the work types come
+  purely from the data. DO use it afterwards, when defining each work type's
+  steps, so steps line up with agents. Any step no agent covers is a gap to report.
+- Read-only toward Jira, GitLab and the repositories: no commits, pushes or
+  GitLab write actions. Fetch bulk data with scripts using a read-only token
+  from environment variables, not through MCP tools.
+- Keep token cost low: use the cheaper model for bulk per-ticket work, the
+  stronger model only where reasoning quality matters most, and run a small
+  pilot first so I can estimate the full cost before committing.
+
+## What to create
+1. CLAUDE.md: the project rules above, written so they apply to every step
+   of this project.
+2. PROMPTS.md: one prompt per phase that I paste in order, each with what it
+   produces and what I should check before moving on. Cover: agent inventory,
+   data fetch and corpus build with the test-set split, a cost pilot, per-ticket
+   extraction of what work was actually done (with an accuracy re-check),
+   discovering work types, deriving each work type's steps, deciding which work
+   types justify a workflow (with numbers), mapping steps to agents, writing the
+   catalogue, and validating against the held-back tickets, plus a fix-and-rerun
+   prompt if validation fails.
+3. README.md: folder layout, the setup I must do manually (Jira export, GitLab
+   token, cloning repos), and the run order.
+
+Don't invent facts about my environment (status names, agent names, tool
+names, field names). Where something is unknown, put a placeholder or a step
+that asks me. Before writing the files, list your open questions.
